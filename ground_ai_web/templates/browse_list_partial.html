@@ -1,0 +1,6 @@
+{% for topic in topics %}
+{% include "components/topic_card.html" %}
+{% endfor %}
+{% if not topics %}
+<p class="surface col-span-2 text-center py-12 text-muted">No claims match these filters.</p>
+{% endif %}

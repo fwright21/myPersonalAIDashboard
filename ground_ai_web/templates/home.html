@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Ground AI - AI claim evidence desk{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <section class="border-b border-line pb-6">
+    <div class="grid gap-5 lg:grid-cols-[1fr_340px] lg:items-start">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted mb-2">AI evidence desk</p>
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">AI claims, evidence, career impact</h1>
+        <p class="mt-3 max-w-2xl text-sm sm:text-base text-muted leading-relaxed">
+          Check what people are saying about a model, feature, company, benchmark, or job-market claim. Ground AI shows the evidence, source-class coverage, skepticism, amplification, and missing viewpoints.
+        </p>
+        <form action="/search" method="get" class="mt-5 flex flex-col sm:flex-row gap-2 max-w-2xl">
+          <input
+            name="q"
+            type="search"
+            placeholder="Check an AI claim, product, or role impact..."
+            class="min-w-0 flex-1 rounded-md border border-line bg-white px-4 py-3 text-sm text-ink placeholder-slate-400 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100"
+          >
+          <button class="rounded-md bg-accent px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+            Check claim
+          </button>
+        </form>
+      </div>
+
+      <aside class="surface p-4">
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted">Career path</p>
+        {% if career.profile %}
+        <h2 class="mt-2 text-lg font-semibold text-ink">{{ career.profile.current_role }} to software</h2>
+        <p class="mt-1 text-sm text-muted">{{ career.profile.target_direction }}</p>
+        {% if career.recommendations %}
+        <div class="mt-4 border-t border-line pt-3">
+          <p class="text-xs text-muted">Best current wedge</p>
+          <p class="mt-1 font-semibold text-ink">{{ career.recommendations[0].title }}</p>
+          <p class="text-sm text-muted">{{ (career.recommendations[0].score * 100) | round | int }}% fit based on transferable skills</p>
+        </div>
+        {% endif %}
+        <a href="/career" class="mt-4 inline-flex rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent transition-colors">
+          Open planner
+        </a>
+        {% else %}
+        <p class="mt-2 text-sm text-muted">Career planner unavailable.</p>
+        {% endif %}
+      </aside>
+    </div>
+  </section>
+
+  {% if claims_to_check %}
+  <section>
+    <div class="mb-4 flex items-end justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-semibold text-ink">Claims worth checking</h2>
+        <p class="text-sm text-muted">Prioritized by recent attention, evidence strength, confidence, and source coverage.</p>
+      </div>
+      <a href="/browse" class="hidden sm:inline-flex text-sm font-semibold text-accent hover:text-blue-700">View all claims</a>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      {% for topic in claims_to_check %}
+      {% include "components/topic_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if evidence_gaps %}
+  <section>
+    <div class="mb-4">
+      <h2 class="text-lg font-semibold text-ink">Evidence gaps</h2>
+      <p class="text-sm text-muted">These claims are visible, but useful source classes are still missing or weak.</p>
+    </div>
+    <div class="grid gap-3 lg:grid-cols-2">
+      {% for topic in evidence_gaps %}
+      <a href="/topic/{{ topic.slug }}" class="surface block p-3 hover:border-accent transition-colors">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <span class="status-badge status-{{ topic.claim_status }}">{{ topic.claim_status_label }}</span>
+            <p class="mt-2 text-sm font-semibold text-ink leading-snug">{{ topic.claim_text }}</p>
+            {% if topic.missing_coverage %}
+            <p class="mt-1 text-xs text-amber-700">Missing: {{ topic.missing_coverage[0] }}</p>
+            {% endif %}
+          </div>
+          <span class="shrink-0 text-xs text-muted">{{ topic.item_count }} sources</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if not claims_to_check and not evidence_gaps %}
+  <div class="surface text-center py-14 text-muted">
+    <p class="text-lg font-semibold text-ink mb-2">No claims yet</p>
+    <p class="text-sm">Run the briefing pipeline to populate Ground AI.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

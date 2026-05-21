@@ -1,0 +1,23 @@
+<nav class="border-b border-line bg-white/95 backdrop-blur sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-14 flex flex-wrap items-center gap-4 py-2">
+    <a href="/" class="font-semibold text-ink tracking-tight flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-sm bg-accent inline-block"></span>
+      Ground AI
+    </a>
+    <div class="flex items-center gap-1 text-sm">
+      <a href="/browse" class="px-2 py-1 rounded-md text-muted hover:text-ink hover:bg-slate-100 transition-colors">Claims</a>
+      <a href="/sources" class="px-2 py-1 rounded-md text-muted hover:text-ink hover:bg-slate-100 transition-colors">Sources</a>
+      <a href="/career" class="px-2 py-1 rounded-md text-muted hover:text-ink hover:bg-slate-100 transition-colors">Career</a>
+    </div>
+    <form action="/search" method="get" class="ml-auto flex items-center w-full sm:w-auto">
+      <input
+        name="q"
+        type="search"
+        placeholder="Check an AI claim..."
+        value="{{ request.query_params.get('q', '') }}"
+        class="bg-white border border-line rounded-md px-3 py-1.5 text-sm text-ink
+               placeholder-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-blue-100 w-full sm:w-72"
+      >
+    </form>
+  </div>
+</nav>

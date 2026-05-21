@@ -1,0 +1,34 @@
+{# context: aggregation.by_tier, topic.item_count, tier_colors, tier_names #}
+{% set total_items = topic.item_count if topic.item_count and topic.item_count > 0 else 1 %}
+<div class="surface p-4">
+  <div class="flex h-7 rounded-md overflow-hidden gap-px bg-slate-100">
+    {% for tier_num in [1, 2, 3, 4, 5, 6, 7, 8, 0] %}
+    {% set tier_data = aggregation.by_tier.get(tier_num) %}
+    {% if tier_data and tier_data.count > 0 %}
+    {% set pct = (tier_data.count / total_items * 100) | round(1) %}
+    <div class="h-full transition-all duration-300 hover:opacity-80 cursor-default relative group"
+         style="width: {{ pct }}%; background: {{ tier_colors[tier_num] }};"
+         title="{{ tier_names[tier_num] }}: {{ tier_data.count }} source{% if tier_data.count != 1 %}s{% endif %}">
+      <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1
+                  bg-ink text-white text-xs rounded-md whitespace-nowrap
+                  opacity-0 group-hover:opacity-100 pointer-events-none z-10">
+        {{ tier_names[tier_num] }} &middot; {{ tier_data.count }}
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <div class="flex mt-3 gap-3 flex-wrap">
+    {% for tier_num in [1, 2, 3, 4, 5, 6, 7, 8, 0] %}
+    {% set tier_data = aggregation.by_tier.get(tier_num) %}
+    {% if tier_data and tier_data.count > 0 %}
+    <div class="flex items-center gap-1.5 text-xs">
+      <span class="inline-block w-2.5 h-2.5 rounded-sm flex-shrink-0"
+            style="background: {{ tier_colors[tier_num] }};"></span>
+      <span class="text-muted">{{ tier_names[tier_num] }}</span>
+      <span class="font-medium text-ink">{{ tier_data.count }}</span>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</div>

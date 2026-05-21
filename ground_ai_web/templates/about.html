@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Methodology - Ground AI{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+  <p class="text-xs font-semibold uppercase tracking-widest text-muted">Methodology</p>
+  <h1 class="mt-1 text-3xl font-semibold text-ink mb-6">How Ground AI reads AI coverage</h1>
+
+  <div class="space-y-5 text-muted text-sm leading-relaxed">
+    <section class="surface p-5">
+      <h2 class="text-ink font-semibold mb-2">What Ground AI does</h2>
+      <p>After every briefing cycle, Ground AI normalizes ingested items, clusters them into AI claims/events, and classifies individual items by evidence role, stance, and source class. The goal is not to crown winners. It is to show what evidence exists, who is amplifying at the source-class level, and which coverage is missing.</p>
+    </section>
+
+    <section class="surface p-5">
+      <h2 class="text-ink font-semibold mb-3">Source tiers</h2>
+      <div class="space-y-2">
+        {% set tier_descriptions = {
+          1: "Primary research - papers, technical reports, direct lab publications",
+          2: "Benchmarks - evaluation frameworks, leaderboards, ablation studies",
+          3: "Journalism - established tech media with editorial standards",
+          4: "Newsletters - curated by domain experts",
+          5: "Podcasts - long-form interviews and analysis",
+          6: "Community - practitioner forums, HN, Reddit, GitHub discussions",
+          7: "Social / Influencer - high-distribution, low-verification",
+          8: "Policy / Safety - regulatory bodies, safety orgs"
+        } %}
+        {% set tier_colors_local = {1:'#2563eb',2:'#0891b2',3:'#0f766e',4:'#64748b',5:'#a16207',6:'#16a34a',7:'#ea580c',8:'#475569'} %}
+        {% for n in range(1, 9) %}
+        <div class="flex gap-2.5 items-start">
+          <span class="w-2 h-2 rounded-sm mt-1.5 flex-shrink-0"
+                style="background: {{ tier_colors_local[n] }};"></span>
+          <span><strong class="text-ink">Tier {{ n }}:</strong> {{ tier_descriptions[n] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="surface p-5">
+      <h2 class="text-ink font-semibold mb-2">Claim verdicts</h2>
+      <p>Verdicts combine evidence strength, stance, source-class distribution, and confidence. A claim can be promising while still missing benchmarks or practitioner reports. Missing coverage is shown explicitly rather than hidden behind a single score.</p>
+    </section>
+
+    <section class="surface p-5">
+      <h2 class="text-ink font-semibold mb-2">Hype gap</h2>
+      <p>Hype score minus practitioner score. Hype is weighted by Tier 7 volume and positive sentiment. Practitioner score is weighted by Tier 6 and Tier 4 sentiment. It is a secondary signal, not the main verdict.</p>
+    </section>
+
+    <section class="surface p-5">
+      <h2 class="text-ink font-semibold mb-2">Career layer</h2>
+      <p>The private planner converts AI evidence and job-market signals into role paths, skill gaps, proof projects, and assumptions. It is local/private unless authentication is deliberately added later.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

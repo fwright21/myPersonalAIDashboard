@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{% if q %}{{ q }} - {% endif %}Search - Ground AI{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <p class="text-xs font-semibold uppercase tracking-widest text-muted">Claim search</p>
+  <h1 class="mt-1 text-2xl font-semibold text-ink">Search Ground AI</h1>
+  <form action="/search" method="get" class="mt-4">
+    <div class="flex flex-col sm:flex-row gap-2">
+      <input name="q" type="search" value="{{ q }}" placeholder="Search claims, verdicts, companies, features..."
+             autofocus
+             class="min-w-0 flex-1 rounded-md border border-line bg-white px-4 py-3 text-sm text-ink placeholder-slate-400 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100">
+      <button type="submit"
+              class="rounded-md bg-accent px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+        Search
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if q %}
+<p class="text-muted text-sm mb-4">
+  {{ results | length }} result{% if results | length != 1 %}s{% endif %} for "{{ q }}"
+</p>
+{% if results %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+  {% for topic in results %}
+  {% include "components/topic_card.html" %}
+  {% endfor %}
+</div>
+{% else %}
+<p class="surface text-muted text-center py-12">No claims found.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

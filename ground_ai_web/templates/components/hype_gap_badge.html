@@ -1,0 +1,26 @@
+{# context: topic (dict with hype_gap, hype_score, practitioner_score) #}
+{% if topic.hype_gap is not none and topic.hype_gap != "" %}
+{% set gap = topic.hype_gap | float %}
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium border
+  {% if gap > 4 %}bg-red-50 border-red-200 text-red-700
+  {% elif gap > 2 %}bg-amber-50 border-amber-200 text-amber-800
+  {% elif gap < -2 %}bg-blue-50 border-blue-200 text-blue-700
+  {% else %}bg-emerald-50 border-emerald-200 text-emerald-700{% endif %}">
+  <span class="font-mono font-semibold text-base">
+    {% if gap > 0 %}+{% endif %}{{ "%.1f" | format(gap) }}
+  </span>
+  <span class="text-xs font-normal opacity-80">
+    {% if gap > 4 %}SIGNIFICANT HYPE
+    {% elif gap > 2 %}MODERATE HYPE
+    {% elif gap < -2 %}CONTRARIAN
+    {% else %}ALIGNED{% endif %}
+  </span>
+</div>
+{% if topic.hype_score is not none and topic.practitioner_score is not none %}
+<div class="inline-flex items-center gap-1.5 text-xs text-muted">
+  <span class="text-orange-700">Hype {{ "%.1f" | format(topic.hype_score | float) }}</span>
+  <span>vs</span>
+  <span class="text-emerald-700">Reality {{ "%.1f" | format(topic.practitioner_score | float) }}</span>
+</div>
+{% endif %}
+{% endif %}

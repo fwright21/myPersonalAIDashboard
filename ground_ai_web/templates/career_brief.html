@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+{% block title %}Career Path Brief - Ground AI{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <header class="border-b border-line pb-6">
+    <a href="/career" class="text-sm font-semibold text-accent hover:text-blue-700">&larr; Career Path Briefs</a>
+    <div class="mt-4 grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted">AI Career Path Brief</p>
+        <h1 class="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+          {{ brief.current_role }} to {{ brief.target_title }}
+        </h1>
+        <p class="mt-3 max-w-3xl text-base text-muted leading-relaxed">{{ brief.summary }}</p>
+      </div>
+      <aside class="surface p-4">
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted">Verdict</p>
+        <div class="mt-2 rounded-md border
+          {% if brief.verdict == 'strong_wedge' %}border-emerald-200 bg-emerald-50 text-emerald-800
+          {% elif brief.verdict == 'unclear' %}border-slate-200 bg-slate-50 text-slate-700
+          {% else %}border-amber-200 bg-amber-50 text-amber-900{% endif %}
+          px-3 py-2 text-lg font-semibold">
+          {{ brief.verdict_label }}
+        </div>
+        <p class="mt-3 text-sm text-muted">Next step: <span class="font-semibold text-ink">{{ brief.matched_role.title }}</span></p>
+        {% if brief_row.source_filename %}
+        <p class="mt-1 text-xs text-muted">Source: {{ brief_row.source_filename }}</p>
+        {% endif %}
+      </aside>
+    </div>
+  </header>
+
+  <section class="grid gap-3 lg:grid-cols-4">
+    <div class="surface p-4">
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">Goal</p>
+      <p class="mt-2 text-sm font-semibold text-ink">{{ brief.final_goal_route.final_goal }}</p>
+    </div>
+    <div class="surface p-4">
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">First step</p>
+      <p class="mt-2 text-sm font-semibold text-ink">{{ brief.final_goal_route.nearest_wedge }}</p>
+    </div>
+    <div class="surface p-4">
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">AI risk</p>
+      <p class="mt-2 text-sm font-semibold text-ink">{{ brief.ai_risk.current_role_risk.risk_level }}</p>
+      <p class="mt-1 text-xs text-muted">Current role exposure</p>
+    </div>
+    <div class="surface p-4">
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">Evidence</p>
+      <p class="mt-2 text-sm font-semibold text-ink">{{ brief.expert_predictions.status.replace('_', ' ') }}</p>
+      <p class="mt-1 text-xs text-muted">{{ brief.job_market.status.replace('_', ' ') }}</p>
+    </div>
+  </section>
+
+  <section class="surface p-5">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">Route</p>
+      <h2 class="mt-2 text-xl font-semibold text-ink">{{ brief.final_goal_route.nearest_wedge }} first, then {{ brief.final_goal_route.final_goal }}</h2>
+      <p class="mt-2 max-w-3xl text-sm text-muted leading-relaxed">{{ brief.final_goal_route.strategy }}</p>
+    </div>
+
+    <div class="mt-5 grid gap-3 lg:grid-cols-2">
+      <div class="rounded-md border border-line p-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-sm font-semibold text-ink">{{ brief.final_goal_route.direct_route.label }}</h3>
+          <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{{ brief.final_goal_route.direct_route.risk }} risk</span>
+        </div>
+        <p class="mt-2 text-sm text-muted">{{ brief.final_goal_route.direct_route.read }}</p>
+      </div>
+      <div class="rounded-md border border-line p-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-sm font-semibold text-ink">{{ brief.final_goal_route.wedge_route.label }}</h3>
+          <span class="rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700">{{ brief.final_goal_route.wedge_route.risk }} risk</span>
+        </div>
+        <p class="mt-2 text-sm text-muted">{{ brief.final_goal_route.wedge_route.read }}</p>
+      </div>
+    </div>
+
+    <div class="mt-5 grid gap-3 lg:grid-cols-5">
+      {% for stage in brief.final_goal_route.stages %}
+      <div class="rounded-md border border-line bg-white p-3">
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted">{{ stage.window }}</p>
+        <h3 class="mt-2 text-sm font-semibold text-ink">{{ stage.stage }}</h3>
+        <p class="mt-1 text-sm text-accent">{{ stage.target }}</p>
+        <p class="mt-3 text-xs text-muted">{{ stage.purpose }}</p>
+        <div class="mt-3 border-t border-line pt-2">
+          <p class="text-xs font-semibold text-ink">Move on when</p>
+          <p class="mt-1 text-xs text-muted">{{ stage.exit_criteria }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="surface p-5">
+    <div class="grid gap-5 lg:grid-cols-[1fr_420px]">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted">What AI changes</p>
+        <h2 class="mt-2 text-xl font-semibold text-ink">{{ brief.role_impact_visual.wedge }}</h2>
+        <p class="mt-2 text-sm text-muted leading-relaxed">{{ brief.role_impact_visual.bottom_line }}</p>
+        <div class="mt-4 rounded-md border border-line bg-slate-50 p-4">
+          <p class="text-xs font-semibold uppercase tracking-widest text-muted">Decision read</p>
+          <p class="mt-2 text-sm font-semibold text-ink">{{ brief.role_impact_visual.decision }}</p>
+        </div>
+      </div>
+      <div>
+        <p class="text-sm font-semibold text-ink">Proof shift</p>
+        <p class="mt-1 text-xs text-muted">The hiring signal changes from "I learned the basics" to "I can ship a reliable workflow."</p>
+        <div class="mt-3 grid gap-3">
+          <div class="rounded-md border border-line p-3">
+            <p class="text-xs font-semibold uppercase tracking-widest text-muted">Old proof</p>
+            <p class="mt-1 text-sm text-ink">{{ brief.role_impact_visual.old_route }}</p>
+            <p class="mt-2 text-xs text-muted">Still useful, but less distinctive because AI can help many people produce similar starter work.</p>
+          </div>
+          <div class="rounded-md border border-blue-200 bg-blue-50 p-3">
+            <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Stronger proof now</p>
+            <p class="mt-1 text-sm font-semibold text-ink">{{ brief.role_impact_visual.ai_route }}</p>
+            <p class="mt-2 text-xs text-muted">This is the kind of proof the route should build toward.</p>
+          </div>
+          <div class="rounded-md border border-line bg-slate-50 p-3">
+            <p class="text-xs font-semibold uppercase tracking-widest text-muted">What this means</p>
+            <p class="mt-1 text-sm text-ink">Do not only show a course, clone app, or prompt demo. Show the product decision, the failure cases, the tests/evals, and what you changed after feedback.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-5 grid gap-4 lg:grid-cols-[1fr_320px]">
+      <div>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold text-ink">What to do with this</h3>
+            <p class="mt-1 text-xs text-muted">Use this as a priority list. Do less portfolio work around shrinking tasks. Build visible proof around growing tasks.</p>
+          </div>
+        </div>
+        <div class="mt-3 space-y-4">
+          {% for task in brief.role_impact_visual.task_impacts %}
+          <div class="rounded-md border border-line p-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <p class="text-sm font-semibold text-ink">{{ task.task }}</p>
+              <span class="rounded-full px-2 py-0.5 text-xs
+                {% if task.direction == 'growing' %}bg-emerald-50 text-emerald-800
+                {% elif task.direction == 'shrinking' %}bg-red-50 text-red-800
+                {% else %}bg-slate-100 text-slate-700{% endif %}">
+                {{ task.direction }}
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-muted">{{ task.signal }}</p>
+            <div class="mt-3 rounded-md
+              {% if task.direction == 'growing' %}border border-emerald-200 bg-emerald-50
+              {% elif task.direction == 'shrinking' %}border border-red-200 bg-red-50
+              {% else %}border border-line bg-slate-50{% endif %}
+              p-3">
+              <p class="text-xs font-semibold uppercase tracking-widest
+                {% if task.direction == 'growing' %}text-emerald-800
+                {% elif task.direction == 'shrinking' %}text-red-800
+                {% else %}text-muted{% endif %}">
+                What to do
+              </p>
+              <p class="mt-1 text-sm text-ink">
+                {% if task.direction == 'growing' %}
+                Build proof around this. Make it visible in your next project, case study, or interview story.
+                {% elif task.direction == 'shrinking' %}
+                Do not make this your main selling point. Use AI to do it faster, then spend effort on judgment, testing, and edge cases.
+                {% else %}
+                Watch this area, but do not base the whole route on it yet.
+                {% endif %}
+              </p>
+              <div class="mt-2 flex flex-wrap gap-2 text-xs text-muted">
+                <span>AI can do: {{ task.automation }}%</span>
+                <span>Still matters: {{ task.future_demand }}%</span>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <aside>
+        <h3 class="text-sm font-semibold text-ink">Readiness snapshot</h3>
+        <div class="mt-3 space-y-3">
+          {% for item in brief.role_impact_visual.readiness %}
+          <div class="rounded-md border border-line p-3">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-sm font-semibold text-ink">{{ item.label }}</p>
+              <span class="text-xs text-muted">{{ item.score }}%</span>
+            </div>
+            <div class="mt-2 h-2 rounded-full bg-slate-100">
+              <div class="h-full rounded-full
+                {% if item.status == 'strong' or item.status == 'moderate' %}bg-emerald-600
+                {% elif item.status == 'missing' or item.status == 'needs work' %}bg-amber-500
+                {% else %}bg-blue-600{% endif %}"
+                style="width: {{ item.score }}%;"></div>
+            </div>
+            <p class="mt-2 text-xs text-muted">{{ item.detail }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="mt-4 rounded-md border border-line bg-slate-50 p-3">
+          <p class="text-xs font-semibold uppercase tracking-widest text-muted">Next decisions</p>
+          <ul class="mt-2 space-y-2">
+            {% for item in brief.role_impact_visual.next_decisions %}
+            <li class="text-xs text-muted">{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <details class="surface p-5">
+    <summary class="cursor-pointer list-none">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-muted">Evidence</p>
+          <h2 class="mt-2 text-lg font-semibold text-ink">Expert forecasts and sources</h2>
+          <p class="mt-1 text-sm text-muted">{{ brief.expert_predictions.summary }}</p>
+        </div>
+        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{{ brief.expert_predictions.status.replace('_', ' ') }}</span>
+      </div>
+    </summary>
+
+    {% if brief.expert_predictions.setup_hint %}
+    <div class="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      {{ brief.expert_predictions.setup_hint }}
+    </div>
+    {% endif %}
+
+    <div class="mt-5 grid gap-4 lg:grid-cols-2">
+      {% for prediction in brief.expert_predictions.predictions %}
+      <article class="rounded-md border border-line bg-slate-50 p-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">{{ prediction.timeframe }}</span>
+          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ prediction.source_backing }}</span>
+        </div>
+        <h3 class="mt-3 text-base font-semibold text-ink">{{ prediction.role_effect }}</h3>
+        <p class="mt-2 text-sm text-ink leading-relaxed">{{ prediction.prediction }}</p>
+        <p class="mt-2 text-sm text-muted">{{ prediction.why_it_matters }}</p>
+        {% if prediction.evidence %}
+        <div class="mt-4 border-t border-line pt-3">
+          <p class="text-xs font-semibold uppercase tracking-widest text-muted">Evidence used</p>
+          <div class="mt-2 space-y-3">
+            {% for source in prediction.evidence %}
+            <div>
+              {% if source.url %}
+              <a href="{{ source.url }}" class="text-sm font-semibold text-accent hover:text-blue-700" target="_blank" rel="noreferrer">{{ source.title }}</a>
+              {% else %}
+              <p class="text-sm font-semibold text-ink">{{ source.title }}</p>
+              {% endif %}
+              <p class="mt-1 text-xs text-muted">{{ source.source_class }}</p>
+              {% if source.snippet %}
+              <p class="mt-1 text-xs text-muted leading-relaxed">{{ source.snippet }}</p>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="mt-5 grid gap-4 lg:grid-cols-2">
+      <div>
+        <h3 class="text-sm font-semibold text-ink">Skeptical read</h3>
+        <ul class="mt-2 space-y-2">
+          {% for item in brief.expert_predictions.skepticism %}
+          <li class="text-sm text-muted">{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold text-ink">Missing source class</h3>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% for item in brief.expert_predictions.missing_source_classes %}
+          <span class="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-700">{{ item }}</span>
+          {% else %}
+          <span class="text-sm text-muted">No major source-class gap detected.</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </details>
+
+  {% if brief.matched_role.role_key != 'custom_goal' %}
+  <details class="surface p-5">
+    <summary class="cursor-pointer list-none">
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">Optional paths</p>
+      <h2 class="mt-2 text-lg font-semibold text-ink">Side bets and income options</h2>
+      <p class="mt-1 text-sm text-muted">Ideas to test after the main route is clear.</p>
+    </summary>
+    <div class="mt-4 grid gap-3 lg:grid-cols-4">
+      {% for option in brief.ai_risk.opportunity_map %}
+      <div class="surface p-4">
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted">{{ option.type }}</p>
+        <h3 class="mt-2 text-sm font-semibold text-ink">{{ option.idea }}</h3>
+        <p class="mt-2 text-sm text-muted">{{ option.why }}</p>
+        <span class="mt-3 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ option.risk }} risk</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-4 grid gap-3 lg:grid-cols-3">
+      {% for stream in brief.ai_risk.income_streams %}
+      <div class="surface p-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-sm font-semibold text-ink">{{ stream.name }}</h3>
+          <span class="rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700">{{ stream.fit }}</span>
+        </div>
+        <p class="mt-1 text-sm text-accent">{{ stream.path }}</p>
+        <p class="mt-2 text-xs font-semibold uppercase tracking-widest text-muted">{{ stream.timeframe }}</p>
+        <p class="mt-2 text-sm text-muted">{{ stream.note }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </details>
+  {% else %}
+  <section class="surface p-5">
+    <p class="text-xs font-semibold uppercase tracking-widest text-muted">Before recommendations become useful</p>
+    <h2 class="mt-2 text-xl font-semibold text-ink">Collect target-role evidence first</h2>
+    <p class="mt-2 text-sm text-muted">This final goal is outside the seeded AI/software map, so the useful next step is not generic AI career advice. It is role research and market proof.</p>
+    <div class="mt-4 grid gap-3 lg:grid-cols-3">
+      {% for project in brief.matched_role.proof_projects %}
+      <div class="rounded-md border border-line bg-slate-50 p-4">
+        <p class="text-sm font-semibold text-ink">{{ project }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <details class="surface p-5">
+    <summary class="cursor-pointer list-none">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-muted">Job market</p>
+          <h2 class="mt-2 text-lg font-semibold text-ink">
+          {% if brief.job_market.status == 'populated' %}
+          {{ brief.job_market.matching_jobs }} matching jobs from the local tracker
+          {% elif brief.job_market.status == 'not_configured_for_target' %}
+          Job-pipeline is not configured for this target
+          {% elif brief.job_market.status == 'not_populated' %}
+          Job-pipeline is connected, but not populated yet
+          {% else %}
+          Job-pipeline not connected
+          {% endif %}
+          </h2>
+          <p class="mt-1 text-sm text-muted">{{ brief.job_market.summary }}</p>
+        </div>
+        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{{ brief.job_market.status.replace('_', ' ') }}</span>
+      </div>
+    </summary>
+
+    {% if brief.job_market.status != 'not_configured_for_target' %}
+    <div class="mt-5 grid gap-4 lg:grid-cols-3">
+      <div>
+        <h3 class="text-sm font-semibold text-ink">Tracked target titles</h3>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% for title in brief.job_market.configured_titles[:8] %}
+          <span class="rounded-full bg-blue-50 px-2 py-1 text-xs text-blue-700">{{ title }}</span>
+          {% else %}
+          <span class="text-sm text-muted">No configured titles found.</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold text-ink">Sources</h3>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% for source in brief.job_market.enabled_sources %}
+          <span class="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-700">{{ source }}</span>
+          {% else %}
+          <span class="text-sm text-muted">No enabled sources found.</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold text-ink">Locations</h3>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% for location in brief.job_market.locations[:8] %}
+          <span class="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-700">{{ location }}</span>
+          {% else %}
+          <span class="text-sm text-muted">No locations found.</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if brief.job_market.top_titles %}
+    <div class="mt-5 border-t border-line pt-4">
+      <h3 class="text-sm font-semibold text-ink">Sample tracked jobs</h3>
+      <div class="mt-2 divide-y divide-line">
+        {% for job in brief.job_market.top_titles %}
+        <div class="py-2 text-sm">
+          <p class="font-semibold text-ink">{{ job.title }}</p>
+          <p class="text-muted">{{ job.company }} · {{ job.location }} · {{ job.source }}{% if job.match_score %} · score {{ job.match_score }}{% endif %}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </details>
+
+  <details class="surface p-5">
+    <summary class="cursor-pointer list-none">
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">Fit check</p>
+      <h2 class="mt-2 text-lg font-semibold text-ink">Skills and evidence balance</h2>
+      <p class="mt-1 text-sm text-muted">Open for extracted skills, missing skills, and evidence strength.</p>
+    </summary>
+    <div class="mt-4 grid gap-4 lg:grid-cols-[1fr_360px]">
+      <div>
+        <h3 class="text-sm font-semibold text-ink">Skills</h3>
+        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        <div>
+          <h3 class="text-sm font-semibold text-emerald-800">Transferable</h3>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {% for skill in brief.transferable_skills %}
+            <span class="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-800">{{ skill }}</span>
+            {% else %}
+            <span class="text-sm text-muted">No strong signals extracted yet.</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-amber-800">Missing</h3>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {% for skill in brief.missing_skills %}
+            <span class="rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      </div>
+
+    <aside>
+      <h3 class="text-sm font-semibold text-ink">Evidence balance</h3>
+      <div class="mt-3 space-y-3">
+        {% for item in brief.evidence_balance %}
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-sm font-semibold text-ink">{{ item.label }}</p>
+            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ item.status }}</span>
+          </div>
+          <p class="mt-1 text-xs text-muted">{{ item.detail }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </aside>
+    </div>
+  </details>
+
+  {% if brief.missing_evidence %}
+  <section class="surface p-5">
+    <p class="text-xs font-semibold uppercase tracking-widest text-muted">Missing evidence</p>
+    <ul class="mt-3 space-y-2">
+      {% for item in brief.missing_evidence %}
+      <li class="text-sm text-muted">{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Career Roles - Ground AI{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+  <a href="/career" class="text-sm font-semibold text-accent hover:text-blue-700">&larr; Career planner</a>
+  <h1 class="text-2xl font-semibold text-ink mt-3">Target roles</h1>
+  <p class="mt-1 text-sm text-muted">Role options ranked for your existing skills and an AI-disrupted software path.</p>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-2">
+  {% for role in recommendations %}
+  <section class="surface p-4">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 class="font-semibold text-ink">{{ role.title }}</h2>
+        <p class="text-sm text-muted mt-1">{{ role.description }}</p>
+      </div>
+      <div class="font-mono font-semibold text-emerald-700">{{ (role.score * 100) | round | int }}%</div>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-4 mt-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted mb-2">Missing skills</p>
+        <div class="flex flex-wrap gap-2">
+          {% for skill in role.missing_skills %}
+          <span class="text-xs px-2 py-1 rounded-full bg-slate-100 text-slate-700">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted mb-2">Proof projects</p>
+        <ul class="space-y-1">
+          {% for project in role.proof_projects[:2] %}
+          <li class="text-sm text-muted">{{ project }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

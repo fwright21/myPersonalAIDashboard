@@ -1,0 +1,10 @@
+{# context: item (source_name, url) #}
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100
+             text-slate-600 text-xs border border-slate-200 whitespace-nowrap">
+  {% if item.url %}
+  <img src="https://www.google.com/s2/favicons?domain={{ item.url | domain }}&sz=16"
+       class="w-3 h-3 rounded-sm opacity-80" loading="lazy"
+       onerror="this.style.display='none'" alt="">
+  {% endif %}
+  {{ item.source_name | truncate(20) }}
+</span>

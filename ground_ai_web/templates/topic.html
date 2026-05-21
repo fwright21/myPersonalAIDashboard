@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }} - Ground AI{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <header class="border-b border-line pb-6">
+    <div class="flex flex-wrap items-center gap-2 text-sm text-muted">
+      <span class="rounded-full border border-line bg-white px-2 py-0.5 text-xs font-medium uppercase tracking-wide">
+        {{ topic.category.replace('_', ' ') if topic.category else 'other' }}
+      </span>
+      {% if topic.entity %}
+      <span>&middot;</span>
+      <span>{{ topic.entity }}</span>
+      {% endif %}
+      <span>&middot;</span>
+      <span>{{ topic.last_updated_at | timeago }}</span>
+    </div>
+
+    {% if claim %}
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <span class="status-badge status-{{ claim.status }}">{{ claim.status.replace('_', ' ').title() }}</span>
+      <span class="text-sm text-muted">{{ claim.evidence_level }} evidence</span>
+      <span class="text-sm text-muted">{{ (claim.confidence * 100) | round | int }}% confidence</span>
+    </div>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-ink leading-tight">{{ claim.claim_text }}</h1>
+    {% else %}
+    <h1 class="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-ink leading-tight">{{ topic.title }}</h1>
+    {% endif %}
+
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      {% include "components/hype_gap_badge.html" %}
+      <span class="text-sm text-muted">{{ topic.item_count }} source{% if topic.item_count != 1 %}s{% endif %}</span>
+    </div>
+
+    {% if claim and claim.verdict_summary %}
+    <p class="mt-4 max-w-3xl text-base text-muted leading-relaxed">{{ claim.verdict_summary }}</p>
+    {% elif topic.description %}
+    <p class="mt-4 max-w-3xl text-base text-muted leading-relaxed">{{ topic.description }}</p>
+    {% endif %}
+  </header>
+
+  {% if claim %}
+  <section class="grid gap-4 lg:grid-cols-[1fr_320px]">
+    <div class="surface p-5">
+      <h2 class="text-sm font-semibold uppercase tracking-widest text-muted">Evidence brief</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        <div class="border-l-2 border-accent pl-3">
+          <p class="text-xs text-muted">Verdict</p>
+          <p class="font-semibold text-ink">{{ claim.status.replace('_', ' ').title() }}</p>
+        </div>
+        <div class="border-l-2 border-cyan-600 pl-3">
+          <p class="text-xs text-muted">Evidence</p>
+          <p class="font-semibold text-ink">{{ claim.evidence_level }}</p>
+        </div>
+        <div class="border-l-2 border-emerald-600 pl-3">
+          <p class="text-xs text-muted">Confidence</p>
+          <p class="font-semibold text-ink">{{ (claim.confidence * 100) | round | int }}%</p>
+        </div>
+      </div>
+
+      {% if aggregation.role_counts %}
+      <div class="mt-5">
+        <h3 class="text-xs font-semibold uppercase tracking-widest text-muted mb-2">Evidence roles found</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {% for role, count in aggregation.role_counts.items() %}
+          <div class="rounded-md border border-line bg-slate-50 px-3 py-2">
+            <div class="text-xs text-muted">{{ role.replace('_', ' ') }}</div>
+            <div class="text-lg font-semibold text-ink">{{ count }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="surface p-5">
+      <h2 class="text-sm font-semibold uppercase tracking-widest text-muted">Missing coverage</h2>
+      {% if claim.missing_coverage %}
+      <div class="mt-3 flex flex-wrap gap-2">
+        {% for missing in claim.missing_coverage %}
+        <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs text-amber-800">{{ missing }}</span>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="mt-3 text-sm text-muted">No major missing source class detected yet.</p>
+      {% endif %}
+      {% if aggregation.blindspots %}
+      <div class="mt-4">
+        {% include "components/blindspot.html" %}
+      </div>
+      {% endif %}
+    </aside>
+  </section>
+  {% endif %}
+
+  <section>
+    <div class="mb-3 flex items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-semibold text-ink">Source-class coverage</h2>
+        <p class="text-sm text-muted">How the claim is distributed across research, benchmarks, journalism, community, social, and policy sources.</p>
+      </div>
+    </div>
+    {% include "components/coverage_bar.html" %}
+  </section>
+
+  <section>
+    <h2 class="text-lg font-semibold text-ink mb-3">What each source class is saying</h2>
+    <div class="space-y-2">
+      {% for tier_num in [1, 2, 3, 4, 5, 6, 7, 8, 0] %}
+      {% set tier_data = aggregation.by_tier.get(tier_num) %}
+      {% if tier_data and tier_data.count > 0 %}
+      {% include "components/tier_row.html" %}
+      {% endif %}
+      {% endfor %}
+      {% if not aggregation.by_tier %}
+      <p class="surface text-muted text-sm text-center py-8">No source data yet for this claim.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if predictions %}
+  <section>
+    <h2 class="text-lg font-semibold text-ink mb-3">Aged predictions</h2>
+    <div class="space-y-2">
+      {% for p in predictions %}
+      <div class="surface p-4">
+        <p class="text-sm text-ink">"{{ p.text }}"</p>
+        <div class="flex items-center gap-2 mt-2 text-xs text-muted flex-wrap">
+          {% if p.claim_type %}
+          <span class="rounded-full bg-slate-100 px-2 py-0.5">{{ p.claim_type }}</span>
+          {% endif %}
+          <span class="rounded-full px-2 py-0.5
+            {% if p.outcome == 'borne_out' %}bg-emerald-50 text-emerald-700
+            {% elif p.outcome == 'contradicted' %}bg-red-50 text-red-700
+            {% else %}bg-slate-100 text-slate-600{% endif %}">
+            {{ p.outcome }}
+          </span>
+          <span>{{ p.made_at | dateformat }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

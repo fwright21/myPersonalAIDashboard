@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block title %}Career Transition - Ground AI{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <section class="border-b border-line pb-6">
+    <p class="text-xs font-semibold uppercase tracking-widest text-muted">AI Career Path Briefs</p>
+    <div class="mt-2 grid gap-6 lg:grid-cols-[1fr_420px]">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Upload a CV. Choose a target role. Get an AI-era path brief.</h1>
+        <p class="mt-3 max-w-3xl text-base text-muted leading-relaxed">
+          The brief compares your current evidence against the target role, shows how AI changes the route, and turns the recommendation into staged proof projects.
+        </p>
+        {% if latest_brief %}
+        <a href="/career/briefs/{{ latest_brief.id }}" class="mt-5 inline-flex rounded-md border border-line bg-white px-3 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent transition-colors">
+          Open latest brief
+        </a>
+        {% endif %}
+      </div>
+
+      <aside class="surface p-4">
+        <form action="/career/briefs/generate" method="post" enctype="multipart/form-data" class="space-y-4">
+          <div>
+            <label for="current_role" class="text-xs font-semibold uppercase tracking-widest text-muted">Current role</label>
+            <input id="current_role" name="current_role" value="{{ profile.current_role }}"
+                   class="mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100">
+          </div>
+          <div>
+            <label for="target_title" class="text-xs font-semibold uppercase tracking-widest text-muted">Target job title</label>
+            <input id="target_title" name="target_title" required value="Software developer"
+                   class="mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100">
+          </div>
+          <div>
+            <label for="cv_file" class="text-xs font-semibold uppercase tracking-widest text-muted">CV upload</label>
+            <input id="cv_file" name="cv_file" type="file" accept=".pdf,.txt,.md"
+                   class="mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-ink">
+            <p class="mt-1 text-xs text-muted">Local parsing only. PDF, TXT, or MD.</p>
+          </div>
+          <div>
+            <label for="pasted_profile" class="text-xs font-semibold uppercase tracking-widest text-muted">Or paste CV/profile text</label>
+            <textarea id="pasted_profile" name="pasted_profile" rows="5"
+                      placeholder="Paste your CV summary, skills, projects, or LinkedIn profile text..."
+                      class="mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder-slate-400 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100"></textarea>
+          </div>
+          <button class="w-full rounded-md bg-accent px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+            Generate career path brief
+          </button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  {% if latest_brief %}
+  <section class="surface p-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted">Latest brief</p>
+        <h2 class="mt-1 text-xl font-semibold text-ink">{{ latest_brief.brief.verdict_label }}: {{ latest_brief.brief.current_role }} to {{ latest_brief.target_title }}</h2>
+        <p class="mt-2 max-w-3xl text-sm text-muted">{{ latest_brief.brief.summary }}</p>
+      </div>
+      <a href="/career/briefs/{{ latest_brief.id }}" class="rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent transition-colors">
+        View brief
+      </a>
+    </div>
+  </section>
+  {% endif %}
+
+  <section>
+    <div class="mb-4">
+      <h2 class="text-lg font-semibold text-ink">How AI changes the route into software</h2>
+      <p class="text-sm text-muted">The useful path is shifting away from a generic junior route and toward a domain wedge: conversation design plus AI workflows, evals, and real shipped proof.</p>
+    </div>
+    <div class="surface p-4 sm:p-5">
+      <div class="grid gap-5 lg:grid-cols-[1fr_320px]">
+        <div class="min-w-0">
+          <svg viewBox="0 0 440 130" role="img" aria-label="Career path shift line chart" class="h-64 w-full overflow-visible">
+            <line x1="34" y1="12" x2="34" y2="102" stroke="#d9dee7" stroke-width="1"/>
+            <line x1="34" y1="102" x2="412" y2="102" stroke="#d9dee7" stroke-width="1"/>
+            <line x1="34" y1="76" x2="412" y2="76" stroke="#eef2f7" stroke-width="1"/>
+            <line x1="34" y1="50" x2="412" y2="50" stroke="#eef2f7" stroke-width="1"/>
+            <line x1="34" y1="24" x2="412" y2="24" stroke="#eef2f7" stroke-width="1"/>
+            {% for series in path_context.path_graph.series %}
+            <polyline points="{{ series.points }}" fill="none" stroke="{{ series.color }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            {% for pair in series.points.split(' ') %}
+            {% set xy = pair.split(',') %}
+            <circle cx="{{ xy[0] }}" cy="{{ xy[1] }}" r="4" fill="white" stroke="{{ series.color }}" stroke-width="3"/>
+            {% endfor %}
+            {% endfor %}
+            {% for label in path_context.path_graph.labels %}
+            <text x="{{ 34 + (loop.index0 * 126) }}" y="122" text-anchor="middle" fill="#647084" font-size="11">{{ label }}</text>
+            {% endfor %}
+            <text x="16" y="24" text-anchor="middle" fill="#647084" font-size="10" transform="rotate(-90 16 24)">stronger signal</text>
+          </svg>
+        </div>
+        <div class="space-y-3">
+          {% for series in path_context.path_graph.series %}
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="h-1.5 w-8 rounded-full" style="background: {{ series.color }};"></span>
+              <p class="text-sm font-semibold text-ink">{{ series.label }}</p>
+            </div>
+            <p class="mt-1 text-xs text-muted">{{ series.description }}</p>
+          </div>
+          {% endfor %}
+          <div class="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-900">
+            The line to optimize is the blue one: use your conversation-design background as the wedge, then add enough engineering proof that it stops looking like a career pivot and starts looking like a role fit.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="mb-4">
+      <h2 class="text-lg font-semibold text-ink">Concrete route</h2>
+      <p class="text-sm text-muted">This is the path the plan is actually assuming, with time scales and proof at each stage.</p>
+    </div>
+    <div class="grid gap-3 lg:grid-cols-4">
+      {% for stage in path_context.transition_stages %}
+      <div class="surface p-4">
+        <p class="text-xs font-semibold uppercase tracking-widest text-muted">{{ stage.window }}</p>
+        <h3 class="mt-2 text-sm font-semibold text-ink">{{ stage.stage }}</h3>
+        <p class="mt-1 text-sm text-accent font-medium">{{ stage.target }}</p>
+        <p class="mt-3 text-sm text-muted">{{ stage.focus }}</p>
+        <div class="mt-4 border-t border-line pt-3">
+          <p class="text-xs font-semibold uppercase tracking-widest text-muted">Proof</p>
+          <p class="mt-1 text-sm text-ink">{{ stage.proof }}</p>
+        </div>
+        <p class="mt-3 text-xs text-slate-600">{{ stage.why_ai_changes_it }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="grid gap-4 lg:grid-cols-[1fr_360px]">
+    <div class="surface p-5">
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">Future of the role</p>
+      <h2 class="mt-2 text-xl font-semibold text-ink">{{ path_context.role_future.outlook_label }}</h2>
+      <p class="mt-2 text-sm text-muted leading-relaxed">{{ path_context.role_future.summary }}</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div>
+          <h3 class="text-sm font-semibold text-emerald-800">Opportunities</h3>
+          <ul class="mt-2 space-y-2">
+            {% for item in path_context.role_future.opportunities %}
+            <li class="text-sm text-muted">{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-red-800">Risks</h3>
+          <ul class="mt-2 space-y-2">
+            {% for item in path_context.role_future.risks %}
+            <li class="text-sm text-muted">{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <aside class="surface p-5">
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">Durable skill stack</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {% for skill in path_context.role_future.durable_skills %}
+        <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">{{ skill }}</span>
+        {% endfor %}
+      </div>
+      <div class="mt-5 border-t border-line pt-4">
+        <p class="text-sm font-semibold text-ink">Plan change</p>
+        <ul class="mt-2 space-y-2">
+          {% for item in path_context.plan_adjustments %}
+          <li class="text-sm text-muted">{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+  </section>
+
+  <details class="border-t border-line pt-5">
+    <summary class="cursor-pointer list-none">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold text-ink">Assumptions behind this plan</h2>
+          <p class="text-sm text-muted">Optional: claim-linked evidence that influences the plan. This is not part of the source coverage UI.</p>
+        </div>
+        <span class="rounded-md border border-line px-2 py-1 text-xs text-muted">Show evidence inputs</span>
+      </div>
+    </summary>
+    <div class="mt-4 border-t border-line pt-4">
+    <div class="mb-4">
+      <p class="text-sm text-muted">These cards explain why the plan raises the proof bar or recommends hybrid AI/product roles. If the claims are weak, this section should be treated as weak evidence.</p>
+    </div>
+    {% if impact_claims %}
+    <div class="grid gap-3 lg:grid-cols-2">
+      {% for impact in impact_claims %}
+      <a href="/topic/{{ impact.slug }}" class="surface block p-4 hover:border-accent transition-colors">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">{{ impact.impact_label }}</span>
+          <span class="status-badge status-{{ impact.claim_status }}">{{ impact.claim_status.replace('_', ' ').title() }}</span>
+          <span class="text-xs text-muted">{{ impact.evidence_level }} evidence</span>
+        </div>
+        <h3 class="mt-3 text-sm font-semibold text-ink leading-snug">{{ impact.claim_text }}</h3>
+        <p class="mt-2 text-sm text-muted">{{ impact.impact_meaning }}</p>
+        <p class="mt-2 text-sm text-ink"><span class="font-semibold">What to do:</span> {{ impact.impact_action }}</p>
+        {% if impact.affected_skills %}
+        <div class="mt-3 flex flex-wrap gap-2">
+          {% for skill in impact.affected_skills %}
+          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="surface p-4 text-sm text-muted">No claim-linked career impact signals yet. The path guidance above uses the role model and explicit assumptions.</div>
+    {% endif %}
+    </div>
+  </details>
+
+  <section>
+    <h2 class="text-lg font-semibold text-ink mb-3">Current leverage</h2>
+    <div class="flex flex-wrap gap-2">
+      {% for skill in profile.skills %}
+      <span class="rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink">
+        {{ skill.name }} <span class="text-muted">{{ skill.level }}</span>
+      </span>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <div class="flex items-center justify-between gap-4 mb-4">
+      <div>
+        <h2 class="text-lg font-semibold text-ink">Target roles</h2>
+        <p class="text-sm text-muted">Ranked for a portfolio-led path from conversation design into software and AI product work.</p>
+      </div>
+      <a href="/career/roles" class="text-sm font-semibold text-accent hover:text-blue-700">View all</a>
+    </div>
+    <div class="grid gap-3 lg:grid-cols-2">
+      {% for role in recommendations[:4] %}
+      <div class="surface p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="font-semibold text-ink">{{ role.title }}</h3>
+            <p class="text-sm text-muted mt-1">{{ role.description }}</p>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <div class="font-mono text-lg font-semibold text-emerald-700">{{ (role.score * 100) | round | int }}%</div>
+            <div class="text-xs text-muted">fit</div>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {% for skill in role.missing_skills[:5] %}
+          <span class="text-xs px-2 py-1 rounded-full bg-slate-100 text-slate-700">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        <form action="/career/plan/generate" method="post" class="mt-4">
+          <input type="hidden" name="target_role_key" value="{{ role.role_key }}">
+          <button class="rounded-md bg-accent px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors">
+            Generate plan
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if plan %}
+  <section>
+    <div class="mb-4">
+      <p class="text-xs font-semibold uppercase tracking-widest text-muted">Current plan</p>
+      <h2 class="mt-1 text-2xl font-semibold text-ink">{{ plan.plan_title }}</h2>
+      <p class="text-sm text-muted mt-1 max-w-3xl">{{ plan.rationale }}</p>
+    </div>
+
+    <div class="grid gap-3 lg:grid-cols-2">
+      {% for step in plan.steps %}
+      <div class="surface p-4">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-xs font-mono text-muted">0{{ loop.index }}</span>
+          <span class="text-xs font-semibold uppercase tracking-widest text-muted">{{ step.phase_name }}</span>
+          <span class="ml-auto text-xs text-muted">{{ step.estimated_weeks }} weeks</span>
+        </div>
+        <h3 class="font-semibold text-ink">{{ step.title }}</h3>
+        <p class="text-sm text-muted mt-1">{{ step.description }}</p>
+        <p class="text-sm text-ink mt-3">{{ step.deliverable }}</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {% for skill in step.skill_targets %}
+          <span class="text-xs px-2 py-1 rounded-full bg-slate-100 text-slate-700">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4 mt-5">
+      <div class="surface p-4">
+        <h3 class="text-sm font-semibold uppercase tracking-widest text-muted mb-2">Assumptions</h3>
+        <ul class="space-y-2">
+          {% for item in plan.assumptions %}
+          <li class="text-sm text-muted">{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="surface p-4">
+        <h3 class="text-sm font-semibold uppercase tracking-widest text-muted mb-2">Risks</h3>
+        <ul class="space-y-2">
+          {% for item in plan.risks %}
+          <li class="text-sm text-muted">{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

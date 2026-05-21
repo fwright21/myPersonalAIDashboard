@@ -1,0 +1,65 @@
+# Secrets and API keys
+.env
+*.env
+secrets.yaml
+
+# Database and vector store data
+*.db
+*.sqlite
+*.sqlite3
+.chroma_db/
+chroma_db/
+
+# Downloaded content / data
+downloads/
+data/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Claude internal files
+.claude/
+*_handoff.md
+pending_claude_skills/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+log/
+cron.log
+morning.log
+evening.log
+telegram.log
+
+# Generated output files (not source)
+briefing.html
+evening_digest.html
+insights.html
+briefing_audio.mp3
+daily_briefing.mp4
+dashboard_full.png
+briefing.html
+
+# Temp / runtime files
+temp_image_*.jpg
+*.session
+.last_briefing_run
+.last_evening_digest
+
+# Personal planning docs
+*.pdf
+
+# Personal notes / raw content
+structured_notes_raw.txt
+telegram_bot_issues.md

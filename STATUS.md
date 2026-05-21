@@ -1,0 +1,1 @@
+2026-04-14 — All integration tasks complete. Insights dashboard wired in, topics extraction working. Briefings running with occasional transient errors (network/DNS, Groq rate limits). Video pipeline decision pending — see handoff for options.

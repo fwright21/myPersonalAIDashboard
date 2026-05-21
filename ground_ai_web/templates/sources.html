@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sources - Ground AI{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+  <p class="text-xs font-semibold uppercase tracking-widest text-muted">Transparency</p>
+  <h1 class="mt-1 text-2xl font-semibold text-ink">Source ratings</h1>
+  <p class="text-muted text-sm mt-1">All indexed sources, grouped by source class. Ground AI evaluates outlets and source classes, not individual people.</p>
+</div>
+
+{% for tier_num in [1, 2, 3, 4, 5, 6, 7, 8, 0] %}
+{% set sources = by_tier.get(tier_num) %}
+{% if sources %}
+<section class="mb-8">
+  <div class="flex items-center gap-2 mb-3">
+    <span class="w-2.5 h-2.5 rounded-sm flex-shrink-0"
+          style="background: {{ tier_colors[tier_num] }};"></span>
+    <h2 class="font-semibold text-ink text-sm">
+      {% if tier_num == 0 %}Unrated{% else %}Tier {{ tier_num }} - {{ tier_names[tier_num] }}{% endif %}
+    </h2>
+    <span class="text-xs text-muted">({{ sources | length }})</span>
+  </div>
+  <div class="space-y-2">
+    {% for s in sources %}
+    <div class="surface flex flex-wrap items-center gap-3 px-4 py-3 hover:border-accent transition-colors">
+      <span class="font-semibold text-ink text-sm min-w-0 flex-1 truncate">{{ s.display_name or s.name }}</span>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 whitespace-nowrap">
+        {{ s.factuality_rating | default('?') }} factuality
+      </span>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 whitespace-nowrap">
+        {{ s.hype_tendency | default('?') }} hype
+      </span>
+      {% if s.item_count %}
+      <span class="text-xs text-muted">{{ s.item_count }} items</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

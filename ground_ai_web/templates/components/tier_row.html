@@ -1,0 +1,80 @@
+{# context: tier_num, tier_data, tier_colors, tier_names #}
+{% set color = tier_colors[tier_num] %}
+{% set name = tier_names[tier_num] %}
+{% set pos = tier_data.sentiment_breakdown.positive %}
+{% set neg = tier_data.sentiment_breakdown.negative %}
+{% set total = tier_data.count %}
+
+<details class="group surface overflow-hidden"
+         {% if tier_data.count <= 3 %}open{% endif %}>
+  <summary class="flex items-center gap-3 px-4 py-3 cursor-pointer
+                  bg-white hover:bg-slate-50 transition-colors list-none select-none">
+    <span class="w-1 h-7 rounded-full flex-shrink-0" style="background: {{ color }};"></span>
+    <span class="font-semibold text-ink text-sm">{{ name }}</span>
+    <span class="text-xs text-muted bg-slate-100 px-1.5 py-0.5 rounded-full">{{ total }}</span>
+
+    {% if total > 0 %}
+    <div class="flex-1 max-w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden hidden sm:block">
+      <div class="h-full bg-emerald-500 rounded-full"
+           style="width: {{ (pos / total * 100) | round }}%"></div>
+    </div>
+    <span class="text-xs text-muted hidden sm:inline">
+      {% if pos > neg %}{{ pos }} positive{% elif neg > pos %}{{ neg }} negative{% else %}mixed{% endif %}
+    </span>
+    {% endif %}
+
+    <div class="flex gap-1.5 flex-wrap ml-auto">
+      {% for item in tier_data.top_items[:3] %}
+      {% include "components/source_pill.html" %}
+      {% endfor %}
+      {% if tier_data.count > 3 %}
+      <span class="text-xs text-muted self-center">+{{ tier_data.count - 3 }}</span>
+      {% endif %}
+    </div>
+
+    <svg class="w-4 h-4 text-muted flex-shrink-0 transition-transform group-open:rotate-180"
+         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+    </svg>
+  </summary>
+
+  <div class="border-t border-line divide-y divide-line bg-white">
+    {% for item in tier_data.top_items %}
+    <div class="px-4 py-3 flex gap-3 items-start hover:bg-slate-50 transition-colors">
+      <span class="w-1 self-stretch rounded-full flex-shrink-0 opacity-50"
+            style="background: {{ color }};"></span>
+      <div class="min-w-0 flex-1">
+        <a href="{{ item.url }}" target="_blank" rel="noopener"
+           class="text-sm text-accent hover:text-blue-700 hover:underline font-semibold leading-snug line-clamp-2">
+          {{ item.title }}
+        </a>
+        {% if item.excerpt %}
+        <p class="text-muted text-xs mt-1 leading-relaxed line-clamp-2">{{ item.excerpt }}</p>
+        {% endif %}
+        <div class="flex items-center gap-2 mt-2 flex-wrap">
+          <span class="text-xs text-muted">{{ item.display_name or item.source_name }}</span>
+          {% if tier_num == 0 %}
+          <span class="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">unrated</span>
+          {% endif %}
+          {% if item.item_role %}
+          <span class="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{{ item.item_role.replace('_', ' ') }}</span>
+          {% endif %}
+          {% if item.evidence_strength and item.evidence_strength != 'none' %}
+          <span class="text-xs px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">{{ item.evidence_strength }} evidence</span>
+          {% endif %}
+          {% if item.classification %}
+          <span class="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{{ item.classification }}</span>
+          {% endif %}
+          {% if item.sentiment == 'positive' %}
+          <span class="text-xs text-emerald-700">positive</span>
+          {% elif item.sentiment == 'negative' %}
+          <span class="text-xs text-red-700">negative</span>
+          {% elif item.sentiment == 'skeptical' %}
+          <span class="text-xs text-amber-700">skeptical</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</details>
